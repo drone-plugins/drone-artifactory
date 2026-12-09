@@ -1,11 +1,11 @@
-FROM harness0.harness.io/oci/docker_artifacts/hhi/harnessos-alpine:1@sha256:8c517aa13410b6514b95bb3aa036af5317d46e4808f29e33d75a831f5efa2073 AS alpine
+FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS alpine
 RUN apk add -U --no-cache 'ca-certificates>=20261020-r0'
 
-FROM harness0.harness.io/oci/docker_artifacts/hhi/harnessos-alpine:1@sha256:8c517aa13410b6514b95bb3aa036af5317d46e4808f29e33d75a831f5efa2073
+FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
 ENV GODEBUG netdns=go
 ENV CI=true
 
-ARG JRE_VERSION=openjdk-17-default-jdk>=17.0.21.1
+ARG JRE_VERSION=openjdk17
 ARG GRADLE_VERSION=8.14.7
 ARG GRADLE_SHA256=903bfc4bc7622323124054c10f509246212a1902948bdaf26c379cca8735e856
 
@@ -19,7 +19,7 @@ RUN apk update && apk upgrade --no-cache \
     && apk add --no-cache \
     bash \
     "$JRE_VERSION" \
-    'java-cacerts>=20261020-r0' \
+    java-cacerts \
     maven \
     curl \
     docker-cli \

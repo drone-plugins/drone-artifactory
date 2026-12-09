@@ -32,8 +32,8 @@ pipeline:
                   name: Test
                   identifier: Run_1
                   spec:
-                    connectorRef: HHI_Public_Images
-                    image: harness0.harness.io/oci/docker_artifacts/hhi/go:1.26.10@sha256:718fddf012b3a305e936ae9964e5a642036bcb7b4c6c0786e2f78f238d637db8
+                    connectorRef: Plugins_Docker_Hub_Connector
+                    image: golang:1.26.10@sha256:cfa27959837144bf4649802ba38e59daffd0dd2a7994aa83daaf113285b0f551
                     shell: Sh
                     command: |-
                       go test -cover ./...
@@ -62,8 +62,8 @@ pipeline:
                       identifier: Run_1
                       type: Run
                       spec:
-                        connectorRef: HHI_Public_Images
-                        image: harness0.harness.io/oci/docker_artifacts/hhi/go:1.26.10@sha256:718fddf012b3a305e936ae9964e5a642036bcb7b4c6c0786e2f78f238d637db8
+                        connectorRef: Plugins_Docker_Hub_Connector
+                        image: golang:1.26.10@sha256:cfa27959837144bf4649802ba38e59daffd0dd2a7994aa83daaf113285b0f551
                         shell: Sh
                         command: CGO_ENABLED=0 go build -v -ldflags "-X main.build=<+pipeline.sequenceId>" -a -o release/linux/amd64/plugin
                       when:
@@ -75,8 +75,8 @@ pipeline:
                       identifier: Tag_Build_Linux_AMD64
                       type: Run
                       spec:
-                        connectorRef: HHI_Public_Images
-                        image: harness0.harness.io/oci/docker_artifacts/hhi/go:1.26.10@sha256:718fddf012b3a305e936ae9964e5a642036bcb7b4c6c0786e2f78f238d637db8
+                        connectorRef: Plugins_Docker_Hub_Connector
+                        image: golang:1.26.10@sha256:cfa27959837144bf4649802ba38e59daffd0dd2a7994aa83daaf113285b0f551
                         shell: Sh
                         command: CGO_ENABLED=0 go build -v -ldflags "-X main.version=<+codebase.tag> -X main.build=<+pipeline.sequenceId>" -a -o release/linux/amd64/plugin
                       when:
@@ -92,9 +92,6 @@ pipeline:
                         settings:
                           pull_image: true
                           no_cache: true
-                          base_image_registry: harness0.harness.io
-                          base_image_username: <+secrets.getValue("harness0HARUsername")>
-                          base_image_password: <+secrets.getValue("harness0HARPAT")>
                           username: drone
                           password: <+secrets.getValue("Plugins_Docker_Hub_Pat")>
                           repo: plugins/artifactory
@@ -114,7 +111,7 @@ pipeline:
                           PLUGIN_PULL_IMAGE: "true"
                           PLUGIN_ENABLE_CACHE: "false"
                         baseImageConnectorRefs:
-                          - HHI_Public_Images
+                          - Plugins_Docker_Hub_Connector
                         connectorRef: Plugins_Docker_Hub_Connector
                         repo: plugins/artifactory
                         tags:
@@ -148,8 +145,8 @@ pipeline:
                       identifier: Run_1
                       type: Run
                       spec:
-                        connectorRef: HHI_Public_Images
-                        image: harness0.harness.io/oci/docker_artifacts/hhi/go:1.26.10@sha256:718fddf012b3a305e936ae9964e5a642036bcb7b4c6c0786e2f78f238d637db8
+                        connectorRef: Plugins_Docker_Hub_Connector
+                        image: golang:1.26.10@sha256:cfa27959837144bf4649802ba38e59daffd0dd2a7994aa83daaf113285b0f551
                         shell: Sh
                         command: CGO_ENABLED=0 go build -v -buildvcs=false -ldflags "-X main.build=<+pipeline.sequenceId>" -a -o release/linux/arm64/plugin
                       when:
@@ -161,8 +158,8 @@ pipeline:
                       identifier: Tag_Build_Linux_ARM64
                       type: Run
                       spec:
-                        connectorRef: HHI_Public_Images
-                        image: harness0.harness.io/oci/docker_artifacts/hhi/go:1.26.10@sha256:718fddf012b3a305e936ae9964e5a642036bcb7b4c6c0786e2f78f238d637db8
+                        connectorRef: Plugins_Docker_Hub_Connector
+                        image: golang:1.26.10@sha256:cfa27959837144bf4649802ba38e59daffd0dd2a7994aa83daaf113285b0f551
                         shell: Sh
                         command: CGO_ENABLED=0 go build -v -buildvcs=false -ldflags "-X main.version=<+codebase.tag> -X main.build=<+pipeline.sequenceId>" -a -o release/linux/arm64/plugin
                       when:
@@ -178,9 +175,6 @@ pipeline:
                         settings:
                           pull_image: true
                           no_cache: true
-                          base_image_registry: harness0.harness.io
-                          base_image_username: <+secrets.getValue("harness0HARUsername")>
-                          base_image_password: <+secrets.getValue("harness0HARPAT")>
                           username: drone
                           password: <+secrets.getValue("Plugins_Docker_Hub_Pat")>
                           repo: plugins/artifactory
@@ -200,7 +194,7 @@ pipeline:
                           PLUGIN_PULL_IMAGE: "true"
                           PLUGIN_ENABLE_CACHE: "false"
                         baseImageConnectorRefs:
-                          - HHI_Public_Images
+                          - Plugins_Docker_Hub_Connector
                         connectorRef: Plugins_Docker_Hub_Connector
                         repo: plugins/artifactory
                         tags:
@@ -1099,23 +1093,14 @@ pipeline:
                       <+codebase.build.type> == "tag" || <+codebase.build.type> == "branch"
               - step:
                   type: Run
-                  name: Prepare patched Go SDK
-                  identifier: Build_Binaries_GoSDK
-                  spec:
-                    image: harness0.harness.io/oci/docker_artifacts/hhi/go:1.26.10@sha256:718fddf012b3a305e936ae9964e5a642036bcb7b4c6c0786e2f78f238d637db8
-                    shell: Sh
-                    command: mkdir -p .hhi-go-toolchain && cp -a /usr/lib/go/. .hhi-go-toolchain/
-                    connectorRef: HHI_Public_Images
-              - step:
-                  type: Run
                   name: Build Binaries
                   identifier: Build_Binaries
                   spec:
-                    connectorRef: HHI_Public_Images
-                    image: harness0.harness.io/oci/docker_artifacts/hhi/harnessos-alpine:1@sha256:8c517aa13410b6514b95bb3aa036af5317d46e4808f29e33d75a831f5efa2073
+                    connectorRef: Plugins_Docker_Hub_Connector
+                    image: golang:1.26.10-alpine3.24@sha256:87c65a688975c0b1d4585d204874c45ca78354670e3a5f11368c5a492303d696
                     shell: Sh
                     command: |-
-                      export PATH="$PWD/.hhi-go-toolchain/bin:$PATH" GOPATH=/go GOTOOLCHAIN=local
+                      export GOPATH=/go GOTOOLCHAIN=local
                       CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -v -ldflags "-X main.version=${DRONE_TAG##v} -X main.build=${DRONE_BUILD_NUMBER}" -a -o release/plugin-linux-amd64
                       CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -v -ldflags "-X main.version=${DRONE_TAG##v} -X main.build=${DRONE_BUILD_NUMBER}" -a -o release/plugin-linux-arm64
                       CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -v -ldflags "-X main.version=${DRONE_TAG##v} -X main.build=${DRONE_BUILD_NUMBER}" -a -o release/plugin-darwin-amd64
