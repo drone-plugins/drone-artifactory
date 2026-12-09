@@ -837,7 +837,7 @@ pipeline:
                       spec: docker/manifest.node18.tmpl
                   when:
                     stageStatus: Success
-                    condition: <+codebase.build.type> == "tag" || <+codebase.build.type> == "branch"
+                    condition: <+codebase.build.type> == "tag"
               - step:
                   type: Plugin
                   name: Publish npm Node 22 manifest
@@ -853,7 +853,7 @@ pipeline:
                       spec: docker/manifest.node22.tmpl
                   when:
                     stageStatus: Success
-                    condition: <+codebase.build.type> == "tag" || <+codebase.build.type> == "branch"
+                    condition: <+codebase.build.type> == "tag"
               - step:
                   type: Plugin
                   name: Publish npm Node 24 manifest
@@ -869,5 +869,5 @@ pipeline:
                       spec: docker/manifest.node24.tmpl
                   when:
                     stageStatus: Success
-                    condition: <+codebase.build.type> == "tag" || <+codebase.build.type> == "branch"
+                    condition: <+codebase.build.type> == "tag"
   allowStageExecutions: true
